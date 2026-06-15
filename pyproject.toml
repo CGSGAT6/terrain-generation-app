@@ -25,12 +25,10 @@ dev = [
 ]
 
 [project.scripts]
-demo = "demo:main"
-landscape-generator = "app.main:main"   # команда запуска после pip install
-noise-demo = "noise.demo:demo"   
+landscape-generator = "app.main:main"
+noise-demo = "noise.demo:demo"
 geometry-demo = "geometry.demo:demo"
 renderer-demo = "renderer.demo:demo"
-app_base-demo = "app_base.demo:demo"
 landscape-demo = "landscape.demo:demo"
 
 [tool.setuptools.packages.find]
@@ -38,14 +36,7 @@ where = ["src"]   # вместо ["."]
 include = ["noise*", "geometry*", "app_base*", "renderer*", "landscape*", "app*", "filepath*"]
 
 [tool.pytest.ini_options]
-testpaths = [
-    "src/noise/tests",
-    "src/geometry/tests",
-    "demo",
-    "src/app_base/tests",
-    "src/renderer/tests",
-    "src/landscape/tests",
-]
+testpaths = ["src"]
 addopts = "-v --tb=short"
 
 [tool.ruff]        # опционально: линтер (быстрее flake8)

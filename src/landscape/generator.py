@@ -7,24 +7,14 @@ from filepath import OUTPUT_DIR
 from geometry import GridBuilder, DelaunayTriangulator
 from noise import FractalNoise, PerlinNoise, PoissonSampler, NoiseFilter
 from .landscape import Landscape
-from .biome import BiomeType
+from .biome import BiomeType, BIOME_COLORS
 from .selector import Selector, apply_selector_to_arrays, _make_default_selector
-
-
-_BIOME_COLORS = {
-    BiomeType.WATER:  (30, 100, 200),
-    BiomeType.SAND:   (240, 210, 160),
-    BiomeType.GRASS:  (80, 160, 60),
-    BiomeType.FOREST: (30, 100, 30),
-    BiomeType.ROCK:   (130, 120, 110),
-    BiomeType.SNOW:   (230, 235, 240),
-}
 
 
 def _make_biome_texture(biome_map: np.ndarray) -> Image.Image:
     H, W = biome_map.shape
     rgb = np.zeros((H, W, 3), dtype=np.uint8)
-    for btype, color in _BIOME_COLORS.items():
+    for btype, color in BIOME_COLORS.items():
         mask = biome_map == btype
         rgb[mask] = color
     return Image.fromarray(rgb, mode="RGB")
@@ -40,12 +30,6 @@ def _sample_height_at(points: np.ndarray,
     col = np.clip(col, 0, height_map.shape[1] - 1)
     row = np.clip(row, 0, height_map.shape[0] - 1)
     return height_map[row, col] * z_scale
-
-
-# ─── Применение Selector к массивам (импортируется из selector.py) ──
-
-
-# ─── Непрерывная генерация текстуры ──────────────────────────────────
 
 
 def _sample_fbm_grid(x_grid: np.ndarray,
@@ -68,14 +52,14 @@ def _sample_fbm_grid(x_grid: np.ndarray,
 
 def _generate_continuous_texture(
     tex_w: int, tex_h: int,
-    grid_w: int, grid_h: int,
+    world_w: float, world_h: float,
     base_h: PerlinNoise, base_m: PerlinNoise,
     octaves: int, gain: float, scale: float, lacunarity: float,
     exponent: float,
     selector: Selector,
 ) -> tuple[Image.Image, Image.Image, Image.Image]:
-    px = np.linspace(0, grid_w, tex_w, endpoint=False)
-    py = np.linspace(0, grid_h, tex_h, endpoint=False)
+    px = np.linspace(0, world_w, tex_w, endpoint=False)
+    py = np.linspace(0, world_h, tex_h, endpoint=False)
     x_grid, y_grid = np.meshgrid(px, py)
 
     height_raw = _sample_fbm_grid(x_grid, y_grid, base_h,
@@ -90,7 +74,7 @@ def _generate_continuous_texture(
     biome_map = apply_selector_to_arrays(selector, height_vals, moisture_vals)
 
     rgb = np.zeros((tex_h, tex_w, 3), dtype=np.uint8)
-    for btype, color in _BIOME_COLORS.items():
+    for btype, color in BIOME_COLORS.items():
         mask = biome_map == btype
         rgb[mask] = color
     biome_img = Image.fromarray(rgb, mode="RGB")
@@ -109,14 +93,15 @@ def _generate_continuous_texture(
 
 class Generator:
     def __init__(self):
-        self._noise_cache: dict[int, PerlinNoise] = {}
+        self._noise_cache: dict[tuple[int, str], PerlinNoise] = {}
         self._landscape: Landscape | None = None
 
-    def _get_noise(self, seed: int) -> PerlinNoise:
-        noise = self._noise_cache.get(seed)
+    def _get_noise(self, seed: int, mode: str = 'gradient') -> PerlinNoise:
+        key = (seed, mode)
+        noise = self._noise_cache.get(key)
         if noise is None:
-            noise = PerlinNoise(seed)
-            self._noise_cache[seed] = noise
+            noise = PerlinNoise(seed, mode=mode)
+            self._noise_cache[key] = noise
         return noise
 
     @property
@@ -140,14 +125,16 @@ class Generator:
         lacunarity: float = 2.0,
         power: float = 1.0,
         tree_density: float = 30.0,
+        sampling_density: float = 30.0,
         texture_resolution: int = 1,
         selector: Selector | None = None,
+        noise_mode: str = 'gradient',
     ) -> Landscape:
         octaves = 6
         gain = noise_decay
         scale = frequency
         exponent = power
-        min_dist = max(0.5, 5.0 - tree_density * 0.045)
+        min_dist = max(0.5, 5.0 - sampling_density * 0.045)
 
         grid_detail = max(1, int(round(detail)))
         grid_w = max(2, int(round(width * grid_detail)))
@@ -158,16 +145,18 @@ class Generator:
         if selector is None:
             selector = _make_default_selector(sea_level)
 
-        base_h = self._get_noise(seed_height)
+        base_h = self._get_noise(seed_height, mode=noise_mode)
         noise_h = FractalNoise(base_h)
         hm_noise = noise_h.fbm(grid_w, grid_h, octaves=octaves,
-                                gain=gain, scale=scale, lacunarity=lacunarity)
+                                gain=gain, scale=scale, lacunarity=lacunarity,
+                                world_w=float(width), world_h=float(height))
         height_map = NoiseFilter.power_curve(hm_noise, exponent).data
 
-        base_m = self._get_noise(seed_moisture)
+        base_m = self._get_noise(seed_moisture, mode=noise_mode)
         noise_m = FractalNoise(base_m)
         mm_noise = noise_m.fbm(grid_w, grid_h, octaves=octaves,
-                                gain=gain, scale=scale, lacunarity=lacunarity)
+                                gain=gain, scale=scale, lacunarity=lacunarity,
+                                world_w=float(width), world_h=float(height))
         moisture_map = np.clip(mm_noise.data, 0.0, 1.0)
 
         biome_map = apply_selector_to_arrays(selector, height_map, moisture_map)
@@ -194,7 +183,7 @@ class Generator:
         tex_h = grid_h * tex_res
         tex_img, height_img, moisture_img = _generate_continuous_texture(
             tex_w, tex_h,
-            grid_w, grid_h,
+            float(width), float(height),
             base_h, base_m,
             octaves, gain, scale, lacunarity, exponent,
             selector,

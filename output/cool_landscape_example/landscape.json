@@ -1,0 +1,18 @@
+{
+  "format_version": 1,
+  "seed_height": 12345234,
+  "seed_moisture": 6789011,
+  "seed_trees": 30,
+  "sea_level": 0.2,
+  "height_map": "cool2/data/height_map.npy",
+  "moisture_map": "cool2/data/moisture_map.npy",
+  "biome_map": "cool2/data/biome_map.npy",
+  "texture": "cool2/textures/landscape_tex.png",
+  "height_image": "cool2/textures/height.png",
+  "moisture_image": "cool2/textures/moisture.png",
+  "grid_mesh": "cool2/meshes/grid.obj",
+  "grid_mtl": "cool2/meshes/grid.mtl",
+  "flat_mesh": "cool2/meshes/flat.obj",
+  "flat_mtl": "cool2/meshes/flat.mtl",
+  "tree_positions": "cool2/data/tree_positions.npy"
+}

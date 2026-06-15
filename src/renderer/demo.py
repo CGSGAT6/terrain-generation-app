@@ -42,16 +42,16 @@ class TestWindow(mglw.WindowConfig):
 
         self.renderer.set_clear_color((0.1 / 2, 0.1 / 2, 0.1 / 2, 0.1 / 2))
 
-        self.tr = self.renderer.create_prim(vertices=v,
-                                            mtl=self.renderer.get_material("tex test",
-                                                                           tex=[OUTPUT_DIR / "heightmap.png"]))
-        #self.mdl = self.renderer.create_model(name="test model", prims=[])
-        #self.mdl.add_from_file(fname=OUTPUT_DIR / "OldCar/oldcar.obj", flat=False)
-        self.land = Landscape.load(OUTPUT_DIR/"demo_landscape")
+        #self.tr = self.renderer.create_prim(vertices=v,
+        #                                    mtl=self.renderer.get_material("tex test",
+        #                                                                   tex=[OUTPUT_DIR / "heightmap.png"]))
+        self.mdl = self.renderer.create_model(name="test model", prims=[])
+        self.mdl.add_from_file(fname=OUTPUT_DIR / "OldCar/oldcar.obj", flat=False)
+        #self.land = Landscape.load(OUTPUT_DIR/"demo_landscape")
         #self.land_pr = self.renderer.create_prim(name="land_pr", vertices=self.land.flat_mesh.to_interleaved(),
         #                                         indeces=self.land.grid_mesh.indices)
         #self.mdl = self.renderer.create_model(name="test model", prims=[self.land_pr])
-        self.mdl = self.renderer.create_model(name="test model", file_path=self.land.grid_mesh_path)
+        #self.mdl = self.renderer.create_model(name="test model", file_path=self.land.grid_mesh_path)
 
 
     def on_render(self, time, frame_time):

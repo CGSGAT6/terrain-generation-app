@@ -4,11 +4,6 @@ import numpy as np
 
 
 class Selector:
-    """Двухуровневый селектор: selector[height][moisture] -> layer[moisture] -> biome.
-
-    Правило: insert(threshold, value) — для ключа x <= threshold возвращается value.
-    Пороги проверяются от наименьшего к наибольшему (самый специфичный — первый).
-    """
 
     def __init__(self, default=None):
         self._points: list[tuple[float, object]] = []
@@ -45,45 +40,49 @@ def apply_selector_to_arrays(selector: Selector,
 
 
 def _make_default_selector(
-    sea_level: float = 0.20,
+    sea_level: float = 0.13,
 ) -> Selector:
-    """Селектор по умолчанию: высота + влажность → биом.
-
-    Высота   | Влажность         | Биом
-    --------|-------------------|------
-    ≤0.20   | любая             | WATER
-    0.20–35 | любая             | SAND
-    0.35–55 | ≤0.4→GRASS >0.4→FOREST
-    0.55–75 | ≤0.3→GRASS >0.3→FOREST
-    0.75–90 | ≤0.2→ROCK ≤0.5→GRASS >0.5→FOREST
-    >0.90   | ≤0.3→ROCK >0.3→SNOW
-    """
     from .biome import BiomeType
 
-    low_moisture = (
-        Selector(BiomeType.FOREST)
-        .insert(0.4, BiomeType.GRASS)
-    )
-    mid_moisture = (
-        Selector(BiomeType.FOREST)
-        .insert(0.3, BiomeType.GRASS)
-    )
-    high_moisture = (
-        Selector(BiomeType.FOREST)
-        .insert(0.5, BiomeType.GRASS)
-        .insert(0.2, BiomeType.ROCK)
-    )
-    peak_moisture = (
-        Selector(BiomeType.SNOW)
-        .insert(0.3, BiomeType.ROCK)
+    s0 = Selector(BiomeType.SNOW2)
+    s0.insert(0.6, BiomeType.SNOW1)
+    s0.insert(0.3, BiomeType.ROCK2)
+    s0.insert(0.18, BiomeType.ROCK1)
+
+    s1 = Selector(BiomeType.PLATO)
+    s1.insert(0.7, BiomeType.CANYON)
+    s1.insert(0.35, BiomeType.PLAIN)
+
+    s2 = Selector(BiomeType.JUNGLE2)
+    s2.insert(0.8, BiomeType.FOREST2)
+    s2.insert(0.55, BiomeType.HILL)
+    s2.insert(0.15, BiomeType.PLAIN)
+
+    s3 = Selector(BiomeType.JUNGLE1)
+    s3.insert(0.65, BiomeType.FOREST1)
+    s3.insert(0.4, BiomeType.HILL)
+    s3.insert(0.15, BiomeType.SAND)
+
+    s4 = Selector(BiomeType.BEACH)
+
+    s5 = Selector(BiomeType.WATER)
+
+    d = {
+        0.8 : s1,
+        0.61 : s2,
+        0.35 : s3,
+    }
+
+    height_sel: Selector = Selector(
+        s0
     )
 
-    height_sel: Selector = (
-        Selector(peak_moisture)          # > 0.90
-        .insert(0.90, high_moisture)     # 0.75–0.90
-        .insert(0.75, mid_moisture)      # 0.55–0.75
-        .insert(0.55, low_moisture)      # 0.35–0.55
-        .insert(0.35, Selector(BiomeType.SAND))
-        .insert(sea_level, Selector(BiomeType.WATER))
-    )
+    for key, val in d.items():
+        if key > sea_level:
+            height_sel.insert(key, val)
+    
+    height_sel.insert(sea_level, s4)
+
+    height_sel.insert(sea_level - 0.03, s5)
+
     return height_sel

@@ -145,6 +145,7 @@ void main() {
     vec3 C = Shade(DrawPosition, n, col, col, col, 30 * 2);
 
     FragColor = vec4(C, 1);
+    //FragColor = vec4((n * 0.5 + 0.5) , 1);
     //FragColor = vec4(vec3(-dot(normalize(v), vec3(1, 1, 1))), 1);
 
 

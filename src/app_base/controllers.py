@@ -43,6 +43,7 @@ class AppController:
         self.mountain_height = tk.DoubleVar(value=50.0)
         self.frequency = tk.DoubleVar(value=0.05)
         self.lacunarity = tk.DoubleVar(value=2.0)
+        self.noise_mode = tk.StringVar(value="gradient")
 
         self.seed1 = tk.StringVar(value="12345")
         self.seed2 = tk.StringVar(value="67890")
@@ -50,9 +51,11 @@ class AppController:
         self.height = tk.IntVar(value=256)
 
         self.tree_density = tk.DoubleVar(value=30.0)
+        self.sampling_density = tk.DoubleVar(value=30.0)
         self.power = tk.DoubleVar(value=1.0)
         self.texture_resolution = tk.IntVar(value=1)
         self.show_flat = tk.BooleanVar(value=False)
+        self.sea_level = tk.DoubleVar(value=0.13)
         self.display_mode = tk.StringVar(value="biomes")
 
         root.bind("<Configure>", self._on_resize, add="+")
@@ -262,8 +265,11 @@ class AppController:
             "width": self.width.get(),
             "height": self.height.get(),
             "tree_density": self.tree_density.get(),
+            "sampling_density": self.sampling_density.get(),
             "power": self.power.get(),
             "texture_resolution": self.texture_resolution.get(),
+            "noise_mode": self.noise_mode.get(),
+            "sea_level": self.sea_level.get(),
         }
 
         print("\n" + "=" * 40)
@@ -291,7 +297,10 @@ class AppController:
             lacunarity=self.lacunarity.get(),
             power=self.power.get(),
             tree_density=self.tree_density.get(),
+            sampling_density=self.sampling_density.get(),
             texture_resolution=self.texture_resolution.get(),
+            noise_mode=self.noise_mode.get(),
+            sea_level=self.sea_level.get(),
         )
         self._landscape = landscape
 

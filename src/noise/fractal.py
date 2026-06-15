@@ -11,14 +11,20 @@ class FractalNoise:
             octaves: int = 6,
             lacunarity: float = 2.0,
             gain: float = 0.5,
-            scale: float = 0.05) -> NoiseMap:
+            scale: float = 0.05,
+            world_w: float | None = None,
+            world_h: float | None = None) -> NoiseMap:
+        if world_w is None:
+            world_w = float(width)
+        if world_h is None:
+            world_h = float(height)
         data = np.zeros((height, width), dtype=np.float32)
         amplitude = 1.0
         frequency = scale
         max_value = 0.0
 
         for _ in range(octaves):
-            octave_map = self.base.generate2d(width, height, scale=frequency)
+            octave_map = self.base.generate2d_res(world_w, world_h, width, height, scale=frequency)
             data += octave_map.data * amplitude
             max_value += amplitude
             amplitude *= gain
@@ -31,14 +37,20 @@ class FractalNoise:
                octaves: int = 6,
                lacunarity: float = 2.0,
                gain: float = 0.5,
-               scale: float = 1.0) -> NoiseMap:
+               scale: float = 1.0,
+               world_w: float | None = None,
+               world_h: float | None = None) -> NoiseMap:
+        if world_w is None:
+            world_w = float(width)
+        if world_h is None:
+            world_h = float(height)
         data = np.zeros((height, width), dtype=np.float32)
         amplitude = 1.0
         frequency = scale
         max_value = 0.0
 
         for _ in range(octaves):
-            octave_map = self.base.generate2d(width, height, scale=frequency)
+            octave_map = self.base.generate2d_res(world_w, world_h, width, height, scale=frequency)
             octave_data = 1.0 - np.abs(octave_map.data * 2.0 - 1.0)
             data += octave_data * amplitude
             max_value += amplitude

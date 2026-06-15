@@ -1,5 +1,10 @@
+from app_base import Application
+
+
 def main():
-    print("Main runned succesfully")
+    app = Application()
+    app.run()
+
 
 if __name__ == "__main__":
     main()

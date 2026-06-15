@@ -60,10 +60,13 @@ class AppUI:
 
         ttk.Label(panel, text="Main parameters").pack(anchor=tk.W, pady=(0, 4))
         self._add_slider(panel, "Grid detail:", self.controller.detail, 1, 20)
+        self._add_slider(panel, "Sea level:", self.controller.sea_level, 0.0, 1.0)
+        self._add_slider(panel, "Sampling density:", self.controller.sampling_density, 1, 100)
         self._add_slider(panel, "Noise decay:", self.controller.noise_decay, 0.0, 1.0)
         self._add_slider(panel, "Mountain height:", self.controller.mountain_height, 0, 100)
-        self._add_slider(panel, "Frequency:", self.controller.frequency, 0.01, 0.5)
+        self._add_slider(panel, "Frequency:", self.controller.frequency, 0.001, 0.5)
         self._add_slider(panel, "Lacunarity:", self.controller.lacunarity, 1.0, 4.0)
+        self._add_combobox(panel, "Noise type:", self.controller.noise_mode, ["gradient", "value"])
 
         ttk.Separator(panel, orient=tk.HORIZONTAL).pack(fill=tk.X, pady=8)
 
@@ -116,6 +119,13 @@ class AppUI:
                 return False
             vcmd = (entry.register(validate_int), "%P")
             entry.configure(validate="key", validatecommand=vcmd)
+
+    def _add_combobox(self, parent, label_text: str, variable: tk.Variable, values: list[str]) -> None:
+        frame = ttk.Frame(parent)
+        frame.pack(fill=tk.X, pady=2)
+        ttk.Label(frame, text=label_text, width=18).pack(side=tk.LEFT)
+        cb = ttk.Combobox(frame, textvariable=variable, values=values, state="readonly", width=10)
+        cb.pack(side=tk.LEFT, padx=(4, 0))
 
     def _build_workspace(self, parent: tk.Tk) -> None:
         main_frame = ttk.Frame(parent, relief=tk.SUNKEN, borderwidth=1)
